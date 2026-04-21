@@ -7,8 +7,8 @@ services:
       MQTT_PORT: "1883"
       MQTT_USER: ""                    # leave empty if no auth
       MQTT_PASSWORD: ""
-      MQTT_TOPIC_RAW: "heatpump/raw"
-      MQTT_TOPIC_DECODED: "heatpump/decoded"
+      MQTT_TOPIC_RAW: "/heatpump/raw"
+      MQTT_TOPIC_DECODED: "/heatpump/decoded"
       DECODED_MESSAGE_EXPIRY: "3600"   # TTL in seconds for decoded MQTT messages
       BROADCAST_INTERVAL: "10"         # seconds between publishes per source/frame_type
       LOG_LEVEL: "INFO"                # DEBUG for troubleshooting

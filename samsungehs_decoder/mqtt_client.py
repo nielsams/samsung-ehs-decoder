@@ -103,7 +103,7 @@ class MQTTClient:
             retain=True,
             properties=props,
         )
-        _LOGGER.info("Published %s frame for device %s", decoded["frame_type"], decoded["source"])
+        _LOGGER.debug("Published %s frame for device %s", decoded["frame_type"], decoded["source"])
 
     def _flush(self, client: mqtt.Client) -> None:
         """Publish all buffered messages and clear the pending buffer."""

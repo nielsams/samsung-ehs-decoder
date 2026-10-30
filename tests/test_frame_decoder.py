@@ -84,16 +84,25 @@ class TestIntegerDecoding:
 
 class TestPowerEnergyDecoding:
     def test_power_2byte(self):
-        """0.3 kW = 3 as signed 16-bit."""
+        """Raw value is watts: 5500 W as signed 16-bit."""
         d = MESSAGE_REGISTRY[0x8413]  # power_usage
-        payload = struct.pack(">h", 3)
-        assert _decode_value(d, payload) == 0.3
+        payload = struct.pack(">h", 5500)
+        assert _decode_value(d, payload) == 5500
+
+    def test_power_4byte(self):
+        d = MESSAGE_REGISTRY[0x8413]
+        payload = struct.pack(">l", 835)
+        assert _decode_value(d, payload) == 835
 
     def test_energy_4byte(self):
-        """100.0 kWh = 1000 as signed 32-bit."""
+        """Raw value is Wh: 9,240,802 Wh as signed 32-bit."""
         d = MESSAGE_REGISTRY[0x8414]  # energy_consumption
-        payload = struct.pack(">l", 1000)
-        assert _decode_value(d, payload) == 100.0
+        payload = struct.pack(">l", 9240802)
+        assert _decode_value(d, payload) == 9240802
+
+    def test_generation_power_and_energy(self):
+        assert _decode_value(MESSAGE_REGISTRY[0x4426], struct.pack(">l", 4844)) == 4844
+        assert _decode_value(MESSAGE_REGISTRY[0x4427], struct.pack(">l", 29365230)) == 29365230
 
     def test_zero_power(self):
         d = MESSAGE_REGISTRY[0x8413]
@@ -141,7 +150,7 @@ class TestFrameDecoder:
         pkt = _make_parsed_packet([(0x8204, b"\x00\xE1")])
         result = decoder.decode(pkt)
         assert result is not None
-        assert result["version"] == 1.0
+        assert result["version"] == 1.1
         assert result["source"] == "outdoor_unit"
         assert result["payload"]["outdoor_temperature"] == 22.5
         assert "timestamp" in result

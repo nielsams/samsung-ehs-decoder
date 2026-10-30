@@ -55,7 +55,7 @@ The decoder merges messages per source device and publishes the accumulated stat
 
 ```json
 {
-  "version": 1.0,
+  "version": 1.1,
   "source": "outdoor_unit",
   "destination": "broadcast",
   "frame_type": "main",
@@ -70,8 +70,8 @@ The decoder merges messages per source device and publishes the accumulated stat
     "water_law_target_temperature": 35.0,
     "compressor_frequency": 0,
     "target_compressor_frequency": 0,
-    "power_usage": 0.03,
-    "energy_consumption": 1.2,
+    "power_usage": 30,
+    "energy_consumption": 1200,
     "power_generation": 0.0,
     "energy_generation": 0.0,
     "fan_1_speed": 0,

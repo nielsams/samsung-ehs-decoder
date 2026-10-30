@@ -10,7 +10,8 @@ from typing import Any
 
 _LOGGER = logging.getLogger(__name__)
 
-VERSION = 1.0
+# 1.1: power/energy messages emit raw W / Wh (1.0 applied an incorrect ×0.1 scale)
+VERSION = 1.1
 
 # Data type constants (from protocol)
 DATA_TYPE_NOTIFICATION = 4
@@ -60,9 +61,9 @@ MESSAGE_REGISTRY: dict[int, MessageDef] = {
     0x823D: MessageDef("fan_1_speed",                   "int", signed=False, unit="RPM"),
     0x823E: MessageDef("fan_2_speed",                   "int", signed=False, unit="RPM"),
 
-    # ── Outdoor power / energy ──
-    0x8413: MessageDef("power_usage",                   "power"),
-    0x8414: MessageDef("energy_consumption",            "energy"),
+    # ── Outdoor power / energy (raw values are W / Wh) ──
+    0x8413: MessageDef("power_usage",                   "power", unit="W"),
+    0x8414: MessageDef("energy_consumption",            "energy", unit="Wh"),
 
     # ── Indoor temperatures ──
     0x4236: MessageDef("return_water_temperature",      "temp"),
@@ -75,9 +76,9 @@ MESSAGE_REGISTRY: dict[int, MessageDef] = {
     0x42E9: MessageDef("flow_rate",                     "float", arithmetic=0.1, signed=False, unit="L/min"),
     0x40C4: MessageDef("water_pump_speed",              "int", signed=False, unit="%"),
 
-    # ── Indoor power / energy ──
-    0x4426: MessageDef("power_generation",              "power"),
-    0x4427: MessageDef("energy_generation",             "power"),
+    # ── Indoor power / energy (raw values are W / Wh) ──
+    0x4426: MessageDef("power_generation",              "power", unit="W"),
+    0x4427: MessageDef("energy_generation",             "energy", unit="Wh"),
 
     # ── Indoor timing ──
     0x4263: MessageDef("dhw_min_operating_time",        "float", arithmetic=0.1, signed=True, unit="min"),
@@ -133,25 +134,10 @@ def _decode_value(msg_def: MessageDef, payload: bytes) -> Any:
             raw = struct.unpack(">h", payload)[0]
             return round(raw * 0.1, 1)
 
-        if msg_def.decode == "power":
-            # BasicPowerMessage: signed * 0.1 kW — may be 2 or 4 bytes
-            if n == 2:
-                raw = struct.unpack(">h", payload)[0]
-            elif n == 4:
-                raw = struct.unpack(">l", payload)[0]
-            else:
-                return int.from_bytes(payload, "big", signed=True) * 0.1
-            return round(raw * 0.1, 2)
-
-        if msg_def.decode == "energy":
-            # BasicEnergyMessage: * 0.1 kWh — typically 4 bytes
-            if n == 4:
-                raw = struct.unpack(">l", payload)[0]
-            elif n == 2:
-                raw = struct.unpack(">h", payload)[0]
-            else:
-                raw = int.from_bytes(payload, "big", signed=True)
-            return round(raw * 0.1, 1)
+        if msg_def.decode in ("power", "energy"):
+            # LVAR wattmeter messages carry integer W (power) or Wh (energy)
+            raw = int.from_bytes(payload, "big", signed=True)
+            return round(raw * msg_def.arithmetic, 2)
 
         if msg_def.decode == "float":
             fmt = {1: ">b", 2: ">h", 4: ">l"} if msg_def.signed else {1: ">B", 2: ">H", 4: ">L"}

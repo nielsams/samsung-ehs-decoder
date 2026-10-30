@@ -3,7 +3,10 @@ FROM python:3.12-slim
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Optional: --build-arg PIP_INDEX_URL=<mirror> when PyPI isn't directly reachable
+ARG PIP_INDEX_URL
+RUN if [ -n "$PIP_INDEX_URL" ]; then export PIP_INDEX_URL; else unset PIP_INDEX_URL; fi; \
+    pip install --no-cache-dir -r requirements.txt
 
 COPY samsungehs_decoder/ samsungehs_decoder/
 

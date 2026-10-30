@@ -44,7 +44,7 @@ Each decoded message is published as a retained MQTT message with the following 
 
 ```json
 {
-  "version": 1.0,
+  "version": 1.1,
   "source": "outdoor_unit",
   "destination": "broadcast",
   "frame_type": "main",
@@ -57,8 +57,8 @@ Each decoded message is published as a retained MQTT message with the following 
     "flow_rate": 5.4,
     "compressor_frequency": 0,
     "target_compressor_frequency": 0,
-    "power_usage": 2.7,
-    "energy_consumption": 715662.4,
+    "power_usage": 27,
+    "energy_consumption": 7156624,
     "fan_1_speed": 0,
     "eev_position": 2000,
     "condenser_out_temperature": 12.7,
@@ -109,16 +109,16 @@ Unknown addresses fall back to their raw hex representation.
 | `fan_1_speed` | RPM | Outdoor unit |
 | `fan_2_speed` | RPM | Outdoor unit |
 | `eev_position` | steps | Outdoor unit |
-| `power_usage` | kW | Outdoor unit |
-| `energy_consumption` | kWh | Outdoor unit |
+| `power_usage` | W | Outdoor unit |
+| `energy_consumption` | Wh | Outdoor unit |
 | `leaving_water_temperature` | °C | Indoor unit |
 | `return_water_temperature` | °C | Indoor unit |
 | `flow_set_point_temperature` | °C | Indoor unit |
 | `water_law_target_temperature` | °C | Indoor unit |
 | `flow_rate` | L/min | Indoor unit |
 | `water_pump_speed` | % | Indoor unit |
-| `power_generation` | kW | Indoor unit |
-| `energy_generation` | kWh | Indoor unit |
+| `power_generation` | W | Indoor unit |
+| `energy_generation` | Wh | Indoor unit |
 | `error_code` | — | Only present on error frames |
 
 ## Development
